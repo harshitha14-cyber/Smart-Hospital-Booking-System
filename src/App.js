@@ -1,23 +1,54 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import "./App.css";
+import AppointmentForm from "./components/AppointmentForm";
+import AppointmentList from "./components/AppointmentList";
+import Navbar from "./components/Navbar";
 
 function App() {
+  const [appointments, setAppointments] = useState([]);
+  const [message, setMessage] = useState("");
+
+  const addAppointment = (newAppointment) => {
+    const exists = appointments.some(
+      (appt) =>
+        appt.doctor === newAppointment.doctor &&
+        appt.date === newAppointment.date &&
+        appt.time === newAppointment.time
+    );
+
+    if (exists) {
+      setMessage("⚠️ This doctor already has an appointment at this time.");
+      return;
+    }
+
+    setAppointments([...appointments, newAppointment]);
+    setMessage("✅ Appointment booked successfully!");
+  };
+
+  const deleteAppointment = (index) => {
+    const updated = appointments.filter((_, i) => i !== index);
+    setAppointments(updated);
+    setMessage("❌ Appointment cancelled.");
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Navbar />
+      <div className="container">
+        <h2>Total Appointments: {appointments.length}</h2>
+        {message && <p className="message">{message}</p>}
+
+        <AppointmentForm addAppointment={addAppointment} />
+
+        {appointments.length === 0 ? (
+          <p className="no-data">No appointments available</p>
+        ) : (
+          <AppointmentList
+            appointments={appointments}
+            deleteAppointment={deleteAppointment}
+          />
+        )}
+      </div>
     </div>
   );
 }
